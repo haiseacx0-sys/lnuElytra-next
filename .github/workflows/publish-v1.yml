@@ -1,0 +1,27 @@
+name: Publish lnuElytra-next v1.0.0
+on:
+  push:
+    branches: [downloads]
+    paths: ['.github/workflows/publish-v1.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'haiseacx0-sys/lnuElytra-next' && github.event.before == 'eaad3ad1333d6d503941179a9b55f6009d1e6ae2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the two packages and publish the corresponding source revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: haiseacx0-sys/lnuElytra-next
+        run: |
+          set -euo pipefail
+          for file in lnuElytra-Android-1.0.0.apk lnuElytra-next-Windows-x64.zip README.md SHA256SUMS.txt; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/dist/$file?ref=eaad3ad1333d6d503941179a9b55f6009d1e6ae2" > "$file"
+          done
+          sha256sum --check --strict SHA256SUMS.txt
+          gh release create v1.0.0 --repo "$GH_REPO" --target 0809ed5e9320c9e96461a680c30a561abdd5a51d \
+            --title 'lnuElytra-next 1.0.0 · Android 与 Windows 双登录版' \
+            --notes-file README.md lnuElytra-Android-1.0.0.apk lnuElytra-next-Windows-x64.zip SHA256SUMS.txt
