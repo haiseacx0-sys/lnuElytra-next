@@ -6,6 +6,17 @@
 
 本项目是社区修改版。感谢上游作者提供正方教务客户端和选课接口。2026 年 12 月的改动加入了 Windows 和 Android 双登录界面、WebVPN 会话校验、选课前确认和模拟测试。原有校内直连功能继续保留。本项目为非官方版本。
 
+## 直接下载 · v1.0.0
+
+| 平台 | 运行包 | 使用方法 |
+| --- | --- | --- |
+| Android 8.0 及以上 | [下载安装包 APK](https://github.com/haiseacx0-sys/lnuElytra-next/releases/download/v1.0.0/lnuElytra-Android-1.0.0.apk) | 安装后打开「岭师选课」。 |
+| Windows 10 / 11 x64 | [下载免安装 ZIP](https://github.com/haiseacx0-sys/lnuElytra-next/releases/download/v1.0.0/lnuElytra-next-Windows-x64.zip) | 完整解压后双击 `lnuElytra.exe`，保留同目录的其他文件。 |
+
+[版本说明与校验值](https://github.com/haiseacx0-sys/lnuElytra-next/releases/tag/v1.0.0) · [备用下载](https://github.com/haiseacx0-sys/lnuElytra-next/tree/downloads/dist) · [Windows 使用说明](examples/windows/README.md) · [Android 使用说明](android/README.md)
+
+## 登录与选课
+
 | 登录方式 | 使用场景 | 操作 |
 | --- | --- | --- |
 | [学校 WebVPN](https://csvpn.lingnan.edu.cn/) | 家庭网络、手机热点等校外网络 | 在学校页面完成认证，进入选课 |
