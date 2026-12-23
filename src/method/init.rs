@@ -10,6 +10,7 @@ impl Client {
     /// 获取选课基本参数，每次选课只需要执行一次
     pub async fn init(&mut self) -> R {
         info!("正在获取选课基本参数...");
+        self.stores.clear();
 
         let index_doc = self
             .get(def::SELECT_COURSE_HTML_URL)?

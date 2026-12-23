@@ -38,6 +38,38 @@ session_user_key = client.login("账号", "密码")
 
 :::
 
+### `login_csvpn(ticket)`
+
+用本人在[学校 WebVPN](https://csvpn.lingnan.edu.cn/) 完成认证后获得的票据值登录正方。建议先在门户打开教务系统，完成可能出现的第二次登录。桌面版在独立的学校登录窗口完成这一步，无需手工处理票据。
+
+开发者使用本版本源码构建。Rust 启用 `csvpn` 功能，阻塞客户端另启用 `blocking`。Python 在项目根目录运行 `python -m pip install .`，需要安装 Rust 工具链。本方法会在成功后切换到 WebVPN 会话，并丢弃旧选课参数。请在登录后重新执行 `init()`。如票据失效，请回到浏览器重新登录。
+
+::: code-group
+
+```rs [Rust]
+let mut client = lnu_elytra::Client::new();
+let ticket = std::env::var("LNU_CSVPN_TICKET")?;
+client.login_csvpn(&ticket).await?;
+client.init().await?;
+let course = client.fetch_courses("77101504").await?;
+```
+
+```py [Python]
+from getpass import getpass
+from lnu_elytra import Client
+
+client = Client(base="https://csvpn.lingnan.edu.cn/")
+client.login_csvpn(getpass("本次 WebVPN 票据值："))
+client.init()
+course = client.fetch_course("77101504")
+for row in course.jxb:
+    print(row.jsxx, row.sksj, row.jxb_id)
+```
+
+:::
+
+Python 的 `AsyncClient` 也支持 `await client.login_csvpn(ticket)`。票据只取 `wengine_vpn_ticketcsvpn_lingnan_edu_cn` 的值，不要输入完整的 Cookie、学号或密码。请勿保存、转发或提交到仓库。
+
 ### `check_login()`
 
 - 用途：检查当前会话是否已登录

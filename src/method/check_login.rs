@@ -6,13 +6,19 @@ use crate::{
 
 impl Client {
     pub async fn check_login(&self) -> R<String> {
-        self.get(def::LOGIN_URL)?
+        self.session_user(def::LOGIN_URL).await
+    }
+
+    pub(super) async fn session_user(&self, path: &str) -> R<String> {
+        self.get(path)?
             .send()
             .await?
             ._doc()
             .await?
             .use_val(&def::S_SESSION_USER_KEY)
-            .map(|s| s.to_owned())
-            .map_err(|_| Error::LoginFailed)
+            .ok()
+            .filter(|s| !s.trim().is_empty())
+            .map(str::to_owned)
+            .ok_or(Error::LoginFailed)
     }
 }

@@ -10,6 +10,7 @@ pub mod pyo3;
 pub mod flutter;
 
 mod course;
+mod csvpn;
 mod error;
 mod method;
 mod utils;
@@ -56,6 +57,9 @@ pub mod def {
     }
 
     def! {
+    u JW_BASE = "http://jw.lingnan.edu.cn/";
+    u CSVPN_BASE = "https://csvpn.lingnan.edu.cn/";
+    u CSVPN_TICKET = "wengine_vpn_ticketcsvpn_lingnan_edu_cn";
     u JZIOTLOGIN_URL = "sso/jziotlogin";
     u LOGIN_URL = "xtgl/login_slogin.html";
     u PUBLIC_KEY_URL = "xtgl/login_getPublicKey.html";
@@ -74,7 +78,7 @@ pub mod def {
 
 impl Client {
     pub fn new() -> Self {
-        Self::new_with_base(Url::parse("http://jw.lingnan.edu.cn").unwrap())
+        Self::new_with_base(Url::parse(def::JW_BASE).unwrap())
     }
 
     pub fn new_with_base(mut backend: Url) -> Self {
@@ -90,7 +94,7 @@ impl Client {
         #[cfg(feature = "reqwest_cookie_store")]
         let cookie_store = Arc::new(CookieStoreRwLock::default());
 
-        let client = reqwest::Client::builder();
+        let client = reqwest::Client::builder().redirect(csvpn::redirect_policy());
 
         let client = client.user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36 Edg/149.0.0.0");
 
@@ -133,6 +137,12 @@ impl Default for Client {
 pub fn csvpn_converter(url: Url) -> R<Url> {
     use std::sync::LazyLock;
     use webvpn_converter::Config;
-    static CONFIG: LazyLock<Config> = LazyLock::new(|| Config::default());
+    if csvpn::is_gateway(&url) {
+        return Ok(url);
+    }
+    static CONFIG: LazyLock<Config> = LazyLock::new(|| Config {
+        host: def::CSVPN_BASE.trim_end_matches('/').into(),
+        ..Config::default()
+    });
     Ok(CONFIG.encrypt_url(&url)?)
 }

@@ -35,6 +35,10 @@ pub mod lnu_elytra {
             self.0.login(username, password)
         }
 
+        pub fn login_csvpn(&mut self, ticket: &str) -> R<String> {
+            self.0.login_csvpn(ticket)
+        }
+
         pub fn check_login(&self) -> R<String> {
             self.0.check_login()
         }
@@ -140,6 +144,18 @@ pub mod lnu_elytra {
             })
         }
 
+        fn login_csvpn<'a>(&self, py: Python<'a>, ticket: String) -> PyResult<Bound<'a, PyAny>> {
+            let client = self.0.clone();
+            pyo3_async_runtimes::tokio::future_into_py(py, async move {
+                client
+                    .write()
+                    .await
+                    .login_csvpn(&ticket)
+                    .await
+                    .map_err(Into::into)
+            })
+        }
+
         fn check_login<'a>(&self, py: Python<'a>) -> PyResult<Bound<'a, PyAny>> {
             let client = self.0.clone();
             pyo3_async_runtimes::tokio::future_into_py(py, async move {
@@ -235,6 +251,7 @@ pub mod lnu_elytra {
             r#"
             class AsyncClient:
                 def login(self, username: builtins.str, password: builtins.str) -> typing.Awaitable[builtins.str]: ...
+                def login_csvpn(self, ticket: builtins.str) -> typing.Awaitable[builtins.str]: ...
                 def check_login(self) -> typing.Awaitable[builtins.str]: ...
                 def init(self) -> typing.Awaitable[None]: ...
                 def fetch_courses(self, q: builtins.str) -> typing.Awaitable[Course]: ...

@@ -22,8 +22,6 @@ impl Client {
 
         let csrftoken = doc.use_val(&def::S_CSRFTOKEN)?;
 
-        debug!("csrftoken: {}", csrftoken);
-
         use std::borrow::Cow;
         let mm = if let Ok(mmsfjm) = doc.use_val(&def::S_INPUT_MMSFJM)
             && mmsfjm == "0"
@@ -57,8 +55,6 @@ impl Client {
             mm: &mm,
             language: "zh_CN",
         };
-
-        debug!("登录数据: {:?}", login_data);
 
         let timestamp = chrono::Utc::now().timestamp_millis();
 

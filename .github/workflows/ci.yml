@@ -44,6 +44,8 @@ jobs:
           cargo test -F tracing
           cargo test -F blocking
           cargo test -F converter
+          cargo test -F csvpn
+          cargo test -p lnu-elytra-examples --bin csvpn-desktop
           cargo test -F reqwest_cookie_store
           cargo test -F __pyo3
           cargo test -F __flutter

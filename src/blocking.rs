@@ -30,6 +30,11 @@ impl Client {
         self.runtime.block_on(self.client.check_login())
     }
 
+    #[cfg(feature = "csvpn")]
+    pub fn login_csvpn(&mut self, ticket: &str) -> R<String> {
+        self.runtime.block_on(self.client.login_csvpn(ticket))
+    }
+
     pub fn init(&mut self) -> R {
         self.runtime.block_on(self.client.init())
     }

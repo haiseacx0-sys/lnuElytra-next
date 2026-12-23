@@ -19,15 +19,16 @@ tracing = ["dep:tracing"]
 blocking = ["dep:tokio"]
 converter = ['dep:webvpn-converter']
 reqwest_cookie_store = ["dep:reqwest_cookie_store"]
+csvpn = ["converter", "reqwest_cookie_store"]
 
 __pyo3 = [
     "dep:pyo3",
     "dep:pyo3-tracing-subscriber",
     "dep:pyo3-async-runtimes",
     "blocking",
-    "reqwest_cookie_store",
+    "csvpn",
 ]
-__flutter = ["dep:delegate", "reqwest_cookie_store"]
+__flutter = ["dep:delegate", "csvpn"]
 
 [dependencies]
 url = "2.5.9"
@@ -37,6 +38,7 @@ base64 = "0.23.1"
 chrono = "0.4.46"
 thiserror = "2.0.24"
 serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
 scraper = { version = "0.29.0", features = ["atomic"] }
 reqwest = { version = "0.13.5", features = [
     "cookies",
@@ -63,6 +65,8 @@ webvpn-converter = { version = "0.1.0", optional = true }
 
 
 [dev-dependencies]
+http = "1"
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }
 env_logger = { version = "0.11.13" }
 pyo3-stub-gen = { version = "0.23.3" }
 pyo3-tracing-subscriber-build = "0.9.3"

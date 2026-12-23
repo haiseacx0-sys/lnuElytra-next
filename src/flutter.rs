@@ -26,12 +26,13 @@ impl From<crate::Error> for FError {
         Self {
             error: format!("{e:?}"),
             kind: match e {
-                crate::Error::LoginFailed => FErrorKind::LoginFailed,
+                crate::Error::LoginFailed | crate::Error::InvalidVpnTicket => FErrorKind::LoginFailed,
                 crate::Error::NotyetStarted => FErrorKind::NotyetStarted,
                 crate::Error::JxbNotFound(_) => FErrorKind::JxbNotFound,
                 crate::Error::Missing(_) => FErrorKind::Missing,
                 crate::Error::Rsa(_) => FErrorKind::Rsa,
                 crate::Error::Reqwest(_) => FErrorKind::Reqwest,
+                crate::Error::InvalidVpnResponse => FErrorKind::Reqwest,
                 crate::Error::UrlParseError(_) => FErrorKind::UrlParseError,
                 crate::Error::Base64Decode(_) => FErrorKind::Base64Decode,
                 crate::Error::CookieError(_) => FErrorKind::CookieError,
@@ -60,6 +61,7 @@ impl FClient {
         #[expr($.map_err(Into::into))]
         to self.0 {
             pub async fn login(&mut self, username: &str, password: &str) -> Result<String, FError>;
+            pub async fn login_csvpn(&mut self, ticket: &str) -> Result<String, FError>;
             pub async fn check_login(&self) -> Result<String, FError>;
             pub async fn init(&mut self) -> Result<(), FError>;
             pub async fn fetch_courses(&self, q: &str) -> Result<crate::Course, FError>;

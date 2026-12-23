@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- 原版正方教务地址使用 HTTP，仅允许该主机。 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">jw.lingnan.edu.cn</domain>
+    </domain-config>
+</network-security-config>

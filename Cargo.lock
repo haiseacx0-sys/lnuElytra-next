@@ -1474,6 +1474,7 @@ dependencies = [
  "cookie_store",
  "delegate",
  "env_logger",
+ "http",
  "pyo3",
  "pyo3-async-runtimes",
  "pyo3-stub-gen",
@@ -1485,6 +1486,7 @@ dependencies = [
  "rsa",
  "scraper",
  "serde",
+ "serde_json",
  "thiserror",
  "tokio",
  "tracing",
@@ -1496,7 +1498,9 @@ dependencies = [
 name = "lnu-elytra-examples"
 version = "0.1.0"
 dependencies = [
+ "axum",
  "lnu-elytra",
+ "serde_json",
  "tokio",
  "tracing-subscriber",
 ]

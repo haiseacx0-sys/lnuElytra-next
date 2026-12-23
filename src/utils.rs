@@ -6,7 +6,7 @@ use serde::{Deserialize, de::DeserializeOwned};
 use std::{borrow::Cow, collections::HashMap};
 
 use crate::{
-    Client, def,
+    Client, csvpn, def,
     error::{Error, R},
     utils::macros::{debug, error},
 };
@@ -86,10 +86,21 @@ pub trait ToJson {
 
 impl ToJson for Response {
     async fn jsonr<T: DeserializeOwned>(self) -> R<T> {
+        csvpn::check_response(&self)?;
         if self.url().path().contains(def::LOGIN_URL) {
             error!("登录已失效");
             return Err(Error::LoginFailed);
         };
+        if csvpn::is_gateway(self.url()) {
+            // 部分网关在原接口地址以 HTTP 200 返回登录页，不按 Content-Type 判断正方 JSON。
+            let body = self.bytes().await?;
+            if body.trim_ascii_start().starts_with(b"<")
+                && csvpn::is_login_page(&Html::parse_document(&String::from_utf8_lossy(&body)))
+            {
+                return Err(Error::LoginFailed);
+            }
+            return serde_json::from_slice(&body).map_err(|_| Error::InvalidVpnResponse);
+        }
         Ok(self.json().await?)
     }
 }
@@ -111,8 +122,13 @@ impl ToHtml for Response {
 
     #[inline(always)]
     async fn _doc(self) -> R<Html> {
+        csvpn::check_response(&self)?;
+        let vpn = csvpn::is_gateway(self.url());
         let text = self.text().await?;
         let doc = Html::parse_document(&text);
+        if vpn && csvpn::is_login_page(&doc) {
+            return Err(Error::LoginFailed);
+        }
         Ok(doc)
     }
 }
@@ -173,17 +189,17 @@ impl Client {
         self.request(Method::POST, url)
     }
     pub(crate) fn request(&self, method: Method, url: &str) -> R<RequestBuilder> {
-        let url = self.base_url.join(url)?;
-
-        #[cfg(feature = "converter")]
-        let url = (self.converter)(url)?;
+        let url = self.request_url(url)?;
 
         debug!("request: {} {}", method, url);
 
-        #[allow(unused_mut)]
-        let mut req = self.client.request(method, url);
-
-        Ok(req)
+        let vpn = csvpn::is_gateway(&url);
+        let request = self.client.request(method, url);
+        Ok(if vpn {
+            request.timeout(std::time::Duration::from_secs(25))
+        } else {
+            request
+        })
     }
     pub(crate) fn store(&mut self, key: &str, value: &str) {
         self.stores.insert(key.into(), value.into());
@@ -206,7 +222,7 @@ impl Client {
                 "X-LB" => Some(x),
                 "zstack_cookie" => Some(x),
                 "route" => Some(x),
-                "wengine_vpn_ticketcsvpn_lingnan_edu_cn" => Some(x),
+                def::CSVPN_TICKET => Some(x),
                 _ => None,
             })
             .map(|x| format!("{}={}", x.name(), x.value()))
@@ -218,17 +234,8 @@ impl Client {
     }
 
     pub fn insert_cookie(&self, cookie: &str) -> R {
-        use crate::utils::macros::trace;
-
+        let url = self.request_url(def::LOGIN_URL)?.join("/")?;
         let mut store = self.cookie_store.write().unwrap();
-
-        let url = &self.base_url;
-
-        #[cfg(feature = "converter")]
-        let url = (self.converter)(url.join("/")?)?.join("/")?;
-
-        trace!("url: {url}, insert cookie: {cookie}");
-
         store.parse(cookie, &url)?;
 
         Ok(())
